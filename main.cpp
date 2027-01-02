@@ -55,15 +55,82 @@ void stubFindItem(const int ids[], const int stock[], int count) {
     (void)ids; (void)stock; (void)count;
     cout << "[TODO] Find item by ID (feature-menu-items)\n";
 }
-
-void stubProcessSale(const int ids[], int pricesCents[], int stock[], int count) {
-    (void)ids; (void)pricesCents; (void)stock; (void)count;
-    cout << "[TODO] Process sale (feature-sales-pointers)\n";
+int findItemIndexById(const int ids[], int count, int targetId) {
+    for (int i = 0; i < count; ++i) {
+        if (ids[i] == targetId) return i;
+    }
+    return -1;
 }
+void stubProcessSale(const int ids[], const int pricesCents[], int stock[], int count) 
+{
+    if (count <= 0) {
+        cout << "No items available for sale!\n";
+        return;
+    }
 
-void stubStockSummary(const int ids[], const int pricesCents[], const int stock[], int count) {
-    (void)ids; (void)pricesCents; (void)stock; (void)count;
-    cout << "[TODO] Stock summary (feature-sales-pointers)\n";
+    int targetId = 0;
+    if (!readIntInRange("Enter Item ID to sell: ", 1, 999999, targetId)) {
+        return;
+    }
+
+    int index = findItemIndexById(ids, count, targetId);
+    if (index == -1) {
+        cout << "Item ID not found!\n";
+        return;
+    }
+
+    int qty = 0;
+    if (!readIntInRange("Enter quantity to buy: ", 1, 1000, qty)) {
+        return;
+    }
+
+    int* stockPtr = &stock[index];
+    if (stockPtr == nullptr) {
+        cout << "Error: Invalid stock pointer!\n";
+        return;
+    }
+
+    if (*stockPtr < qty) {
+        cout << "Insufficient stock! Available: " << *stockPtr << "\n";
+        return;
+    }
+
+    *stockPtr -= qty;
+
+    int totalCents = pricesCents[index] * qty;
+    int dollars = totalCents / 100;
+    int cents = totalCents % 100;
+
+    cout << "Sold item " << ids[index]
+         << ", qty: " << qty
+         << ", total: $" << dollars << "."
+         << (cents < 10 ? "0" : "") << cents
+         << ", stock left: " << *stockPtr << endl;
+}
+void stubStockSummary(const int ids[], const int pricesCents[], const int stock[], int count) 
+{
+    if (count <= 0) {
+        cout << "No items in stock.\n";
+        return;
+    }
+
+    const int* stockPtr = stock;
+    const int* pricePtr = pricesCents;
+    int totalUnits = 0;
+
+    cout << "\nStock summary\n";
+    for (int i = 0; i < count; ++i) {
+        int currentStock = *(stockPtr + i);
+        int currentPrice = *(pricePtr + i);
+        totalUnits += currentStock;
+
+        cout << "ID: " << ids[i]
+             << " | Price: $" << (currentPrice / 100) << "."
+             << ((currentPrice % 100) < 10 ? "0" : "") << (currentPrice % 100)
+             << " | Stock: " << currentStock << "\n";
+    }
+    cout << "Total units in cafeteria: " << totalUnits << "\n";
+    
 }
 
 int main() {
