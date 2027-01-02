@@ -118,7 +118,7 @@ void stubStockSummary(const int ids[], const int pricesCents[], const int stock[
     const int* pricePtr = pricesCents;
     int totalUnits = 0;
 
-    cout << "\n Stock Summary (Read-Only) \n";
+    cout << "\nStock summary\n";
     for (int i = 0; i < count; ++i) {
         int currentStock = *(stockPtr + i);
         int currentPrice = *(pricePtr + i);
